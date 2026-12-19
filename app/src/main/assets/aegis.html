@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Nova AEGIS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at center, #081a2c 0%, #02050a 75%);
+      color: #00e5ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .status {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 36px;
+    }
+    .reactor {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 4px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 0 35px rgba(0, 229, 255, 0.35), inset 0 0 35px rgba(0, 229, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: pulse 2.8s infinite ease-in-out;
+    }
+    .reactor::before {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 2px dashed rgba(0, 229, 255, 0.65);
+      animation: spin 10s linear infinite;
+    }
+    .core {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e0faff 0%, #00e5ff 55%, #006b8f 100%);
+      box-shadow: 0 0 30px #00e5ff, 0 0 60px rgba(0, 229, 255, 0.6);
+    }
+    .title {
+      margin-top: 34px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+    }
+    .controls {
+      margin-top: 38px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      color: #c8f9ff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    button:active {
+      background: rgba(0, 229, 255, 0.35);
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+  </style>
+</head>
+<body>
+  <div class="status" id="status">SISTEMA ONLINE</div>
+
+  <div class="reactor" onclick="ativarVoz()">
+    <div class="core"></div>
+  </div>
+
+  <div class="title">NOVA AEGIS</div>
+
+  <div class="controls">
+    <button onclick="ativarVoz()">FALAR</button>
+    <button onclick="alternarLanterna()">LANTERNA</button>
+  </div>
+
+  <script>
+    let lanternaLigada = false;
+
+    function ativarVoz() {
+      document.getElementById("status").innerText = "VOZ ATIVA";
+      if (window.AegisAndroid) {
+        window.AegisAndroid.speak("Nova AEGIS online e pronto para operar, senhor.");
+      }
+    }
+
+    function alternarLanterna() {
+      lanternaLigada = !lanternaLigada;
+      if (window.AegisAndroid) {
+        window.AegisAndroid.setFlashlight(lanternaLigada);
+      }
+      document.getElementById("status").innerText = lanternaLigada ? "LANTERNA LIGADA" : "LANTERNA DESLIGADA";
+    }
+  </script>
+</body>
+</html>
