@@ -178,6 +178,28 @@
         } else {
           falar("Diga um número para o volume, por exemplo: volume 70.");
         }
+      } else if (cmd.includes("tocar ") || cmd.includes("toca ") || cmd.includes("colocar música") || cmd.includes("colocar musica")) {
+        const musica = cmd
+          .replace("no spotify", "")
+          .replace("tocar ", "")
+          .replace("toca ", "")
+          .replace("colocar música ", "")
+          .replace("colocar musica ", "")
+          .trim();
+        window.AegisAndroid.playSpotify(musica);
+        falar(musica ? "Buscando e tocando " + musica + " no Spotify." : "Abrindo Spotify.");
+      } else if (cmd.includes("pausar") || cmd.includes("pausa") || cmd.includes("parar música")) {
+        window.AegisAndroid.mediaControl("pause");
+        falar("Música pausada.");
+      } else if (cmd.includes("continuar música") || cmd.includes("retomar") || cmd.includes("dar play")) {
+        window.AegisAndroid.mediaControl("play");
+        falar("Retomando música.");
+      } else if (cmd.includes("próxima") || cmd.includes("proxima") || cmd.includes("pular música")) {
+        window.AegisAndroid.mediaControl("next");
+        falar("Pulando para a próxima.");
+      } else if (cmd.includes("voltar música") || cmd.includes("música anterior")) {
+        window.AegisAndroid.mediaControl("prev");
+        falar("Voltando para a música anterior.");
       } else if (cmd.includes("whatsapp") || cmd.includes("zap")) {
         const ok = window.AegisAndroid.openApp("com.whatsapp");
         falar(ok ? "Abrindo WhatsApp." : "WhatsApp não encontrado.");
