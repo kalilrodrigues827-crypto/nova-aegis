@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Nova AEGIS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020812;
+      color: #00e5ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 18px;
+      overflow-x: hidden;
+    }
+    .header { text-align: center; letter-spacing: 3px; }
+    .header h1 { font-size: 22px; text-shadow: 0 0 14px #00e5ff; }
+    .header p { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+
+    .reactor {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 3px solid #00e5ff;
+      box-shadow: 0 0 28px rgba(0,229,255,0.45), inset 0 0 28px rgba(0,229,255,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: pulse 3s infinite ease-in-out;
+    }
+    .reactor::before {
+      content: "";
+      position: absolute;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 2px dashed rgba(0,229,255,0.75);
+      animation: spin 10s linear infinite;
+    }
+    .core {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #00e5ff 55%, transparent 100%);
+      box-shadow: 0 0 30px #00e5ff;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+    .status {
+      font-size: 13px;
+      text-align: center;
+      min-height: 36px;
+      padding: 0 10px;
+      color: #b8f6ff;
+    }
+
+    .controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      background: rgba(0,229,255,0.1);
+      border: 1px solid rgba(0,229,255,0.55);
+      color: #00e5ff;
+      padding: 13px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    button:active { background: rgba(0,229,255,0.3); }
+    .full { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>NOVA AEGIS</h1>
+    <p>SISTEMA ONLINE // REDMI NOTE 14</p>
+  </div>
+
+  <div class="reactor" onclick="ativarAegis()">
+    <div class="core"></div>
+  </div>
+
+  <div class="status" id="status">Toque no reator ou em um módulo abaixo.</div>
+
+  <div class="controls">
+    <button onclick="lanterna(true)">Lanterna ON</button>
+    <button onclick="lanterna(false)">Lanterna OFF</button>
+    <button onclick="abrirApp('com.whatsapp', 'WhatsApp')">Abrir WhatsApp</button>
+    <button onclick="abrirApp('com.google.android.youtube', 'YouTube')">Abrir YouTube</button>
+    <button onclick="abrirApp('com.miui.gallery', 'Galeria')">Abrir Galeria</button>
+    <button onclick="ajustarVolume(80)">Volume 80%</button>
+    <button class="full" onclick="ativarAegis()">Falar: Testar Voz AEGIS</button>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('status');
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function falar(texto) {
+      setStatus(texto);
+      if (window.AegisAndroid) {
+        window.AegisAndroid.speak(texto);
+      }
+    }
+
+    function ativarAegis() {
+      falar("Nova AEGIS online. Todos os módulos prontos, chefe.");
+    }
+
+    function lanterna(ligar) {
+      if (window.AegisAndroid) {
+        window.AegisAndroid.setFlashlight(ligar);
+        falar(ligar ? "Lanterna ativada." : "Lanterna desativada.");
+      } else {
+        setStatus("Modo navegador: compile o APK para controlar a lanterna.");
+      }
+    }
+
+    function abrirApp(pkg, nome) {
+      if (window.AegisAndroid) {
+        const ok = window.AegisAndroid.openApp(pkg);
+        falar(ok ? `Abrindo ${nome}.` : `Não encontrei o aplicativo ${nome}.`);
+      } else {
+        setStatus(`Modo navegador: abriria ${nome} (${pkg}).`);
+      }
+    }
+
+    function ajustarVolume(pct) {
+      if (window.AegisAndroid) {
+        window.AegisAndroid.setVolume(pct);
+        falar(`Volume ajustado para ${pct} por cento.`);
+      }
+    }
+  </script>
+</body>
+</html>
