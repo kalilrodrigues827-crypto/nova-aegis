@@ -17,13 +17,14 @@
       justify-content: center;
       overflow: hidden;
       padding: 20px;
+      text-align: center;
     }
     .status {
       font-size: 13px;
       letter-spacing: 3px;
       text-transform: uppercase;
       opacity: 0.85;
-      margin-bottom: 36px;
+      margin-bottom: 30px;
     }
     .reactor {
       width: 210px;
@@ -36,6 +37,10 @@
       justify-content: center;
       position: relative;
       animation: pulse 2.8s infinite ease-in-out;
+    }
+    .reactor.listening {
+      border-color: #00ffcc;
+      box-shadow: 0 0 55px rgba(0, 255, 204, 0.65), inset 0 0 40px rgba(0, 255, 204, 0.35);
     }
     .reactor::before {
       content: "";
@@ -54,14 +59,23 @@
       box-shadow: 0 0 30px #00e5ff, 0 0 60px rgba(0, 229, 255, 0.6);
     }
     .title {
-      margin-top: 34px;
-      font-size: 26px;
+      margin-top: 28px;
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: 5px;
       text-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
     }
+    .log {
+      margin-top: 16px;
+      min-height: 44px;
+      max-width: 90%;
+      font-size: 14px;
+      color: #b7f5ff;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
     .controls {
-      margin-top: 38px;
+      margin-top: 28px;
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
@@ -93,25 +107,39 @@
 <body>
   <div class="status" id="status">SISTEMA ONLINE</div>
 
-  <div class="reactor" onclick="ativarVoz()">
+  <div class="reactor" id="reactor" onclick="ouvir()">
     <div class="core"></div>
   </div>
 
   <div class="title">NOVA AEGIS</div>
+  <div class="log" id="log">Toque no reator para falar um comando.</div>
 
   <div class="controls">
-    <button onclick="ativarVoz()">FALAR</button>
+    <button onclick="ouvir()">FALAR</button>
     <button onclick="alternarLanterna()">LANTERNA</button>
   </div>
 
   <script>
     let lanternaLigada = false;
 
-    function ativarVoz() {
-      document.getElementById("status").innerText = "VOZ ATIVA";
+    function falar(texto) {
+      document.getElementById("log").innerText = texto;
       if (window.AegisAndroid) {
-        window.AegisAndroid.speak("Nova AEGIS online e pronto para operar, senhor.");
+        window.AegisAndroid.speak(texto);
       }
+    }
+
+    function ouvir() {
+      document.getElementById("status").innerText = "OUVINDO...";
+      document.getElementById("reactor").classList.add("listening");
+      if (window.AegisAndroid) {
+        window.AegisAndroid.startListening();
+      }
+    }
+
+    function onVoiceCancel() {
+      document.getElementById("status").innerText = "SISTEMA ONLINE";
+      document.getElementById("reactor").classList.remove("listening");
     }
 
     function alternarLanterna() {
@@ -119,7 +147,66 @@
       if (window.AegisAndroid) {
         window.AegisAndroid.setFlashlight(lanternaLigada);
       }
-      document.getElementById("status").innerText = lanternaLigada ? "LANTERNA LIGADA" : "LANTERNA DESLIGADA";
+      falar(lanternaLigada ? "Lanterna ligada." : "Lanterna desligada.");
+    }
+
+    function onVoiceResult(textoOriginal) {
+      document.getElementById("reactor").classList.remove("listening");
+      document.getElementById("status").innerText = "EXECUTANDO";
+      const cmd = textoOriginal.toLowerCase();
+
+      if (cmd.includes("ligar lanterna") || cmd.includes("liga a lanterna") || cmd.includes("acender lanterna")) {
+        lanternaLigada = true;
+        window.AegisAndroid.setFlashlight(true);
+        falar("Lanterna ligada, senhor.");
+      } else if (cmd.includes("desligar lanterna") || cmd.includes("desliga a lanterna") || cmd.includes("apagar lanterna")) {
+        lanternaLigada = false;
+        window.AegisAndroid.setFlashlight(false);
+        falar("Lanterna desligada.");
+      } else if (cmd.includes("volume")) {
+        const match = cmd.match(/\d+/);
+        if (match) {
+          const val = Math.min(100, Math.max(0, parseInt(match[0], 10)));
+          window.AegisAndroid.setVolume(val);
+          falar("Volume ajustado para " + val + " por cento.");
+        } else if (cmd.includes("máximo") || cmd.includes("maximo")) {
+          window.AegisAndroid.setVolume(100);
+          falar("Volume no máximo.");
+        } else if (cmd.includes("mudo") || cmd.includes("zero")) {
+          window.AegisAndroid.setVolume(0);
+          falar("Volume silenciado.");
+        } else {
+          falar("Diga um número para o volume, por exemplo: volume 70.");
+        }
+      } else if (cmd.includes("whatsapp") || cmd.includes("zap")) {
+        const ok = window.AegisAndroid.openApp("com.whatsapp");
+        falar(ok ? "Abrindo WhatsApp." : "WhatsApp não encontrado.");
+      } else if (cmd.includes("spotify")) {
+        const ok = window.AegisAndroid.openApp("com.spotify.music");
+        falar(ok ? "Abrindo Spotify." : "Spotify não encontrado.");
+      } else if (cmd.includes("youtube")) {
+        const ok = window.AegisAndroid.openApp("com.google.android.youtube");
+        falar(ok ? "Abrindo YouTube." : "YouTube não encontrado.");
+      } else if (cmd.includes("instagram")) {
+        const ok = window.AegisAndroid.openApp("com.instagram.android");
+        falar(ok ? "Abrindo Instagram." : "Instagram não encontrado.");
+      } else if (cmd.includes("que horas") || cmd.includes("horas são")) {
+        const agora = new Date();
+        const h = agora.getHours();
+        const m = agora.getMinutes().toString().padStart(2, "0");
+        falar("Agora são " + h + " horas e " + m + " minutos.");
+      } else if (cmd.includes("que dia") || cmd.includes("data")) {
+        const agora = new Date().toLocaleDateString("pt-BR");
+        falar("Hoje é " + agora + ".");
+      } else if (cmd.includes("status") || cmd.includes("olá") || cmd.includes("oi")) {
+        falar("Nova AEGIS online e operando com todos os sistemas prontos.");
+      } else {
+        falar("Ouvi: " + textoOriginal + ". Esse comando ainda não está cadastrado.");
+      }
+
+      setTimeout(() => {
+        document.getElementById("status").innerText = "SISTEMA ONLINE";
+      }, 1500);
     }
   </script>
 </body>
