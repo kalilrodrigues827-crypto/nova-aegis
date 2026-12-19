@@ -19,104 +19,45 @@
       padding: 20px;
       text-align: center;
     }
-    .status {
-      font-size: 13px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      opacity: 0.85;
-      margin-bottom: 30px;
-    }
+    .status { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.85; margin-bottom: 30px; }
     .reactor {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
+      width: 200px; height: 200px; border-radius: 50%;
       border: 4px solid rgba(0, 229, 255, 0.35);
       box-shadow: 0 0 35px rgba(0, 229, 255, 0.35), inset 0 0 35px rgba(0, 229, 255, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
+      display: flex; align-items: center; justify-content: center; position: relative;
       animation: pulse 2.8s infinite ease-in-out;
     }
-    .reactor.listening {
-      border-color: #00ffcc;
-      box-shadow: 0 0 55px rgba(0, 255, 204, 0.65), inset 0 0 40px rgba(0, 255, 204, 0.35);
-    }
+    .reactor.listening { border-color: #00ffcc; box-shadow: 0 0 55px rgba(0, 255, 204, 0.65); }
     .reactor::before {
-      content: "";
-      position: absolute;
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      border: 2px dashed rgba(0, 229, 255, 0.65);
+      content: ""; position: absolute; width: 160px; height: 160px;
+      border-radius: 50%; border: 2px dashed rgba(0, 229, 255, 0.65);
       animation: spin 10s linear infinite;
     }
     .core {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
+      width: 78px; height: 78px; border-radius: 50%;
       background: radial-gradient(circle, #e0faff 0%, #00e5ff 55%, #006b8f 100%);
-      box-shadow: 0 0 30px #00e5ff, 0 0 60px rgba(0, 229, 255, 0.6);
+      box-shadow: 0 0 30px #00e5ff;
     }
-    .title {
-      margin-top: 28px;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 5px;
-      text-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
-    }
-    .log {
-      margin-top: 16px;
-      min-height: 44px;
-      max-width: 90%;
-      font-size: 14px;
-      color: #b7f5ff;
-      opacity: 0.9;
-      line-height: 1.4;
-    }
-    .controls {
-      margin-top: 28px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
+    .title { margin-top: 26px; font-size: 24px; font-weight: 700; letter-spacing: 5px; }
+    .log { margin-top: 14px; min-height: 44px; max-width: 92%; font-size: 14px; color: #b7f5ff; line-height: 1.4; }
+    .controls { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     button {
-      background: rgba(0, 229, 255, 0.12);
-      border: 1px solid rgba(0, 229, 255, 0.55);
-      color: #c8f9ff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      letter-spacing: 1px;
-      font-weight: 600;
+      background: rgba(0, 229, 255, 0.12); border: 1px solid rgba(0, 229, 255, 0.55);
+      color: #c8f9ff; padding: 12px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
     }
-    button:active {
-      background: rgba(0, 229, 255, 0.35);
-    }
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
   </style>
 </head>
 <body>
   <div class="status" id="status">SISTEMA ONLINE</div>
-
-  <div class="reactor" id="reactor" onclick="ouvir()">
-    <div class="core"></div>
-  </div>
-
+  <div class="reactor" id="reactor" onclick="ouvir()"><div class="core"></div></div>
   <div class="title">NOVA AEGIS</div>
-  <div class="log" id="log">Toque no reator para falar um comando.</div>
-
+  <div class="log" id="log">Toque no reator para falar.</div>
   <div class="controls">
     <button onclick="ouvir()">FALAR</button>
     <button onclick="alternarLanterna()">LANTERNA</button>
+    <button onclick="window.AegisAndroid.openAccessibilitySettings()">ACESSIBILIDADE</button>
   </div>
 
   <script>
@@ -124,17 +65,13 @@
 
     function falar(texto) {
       document.getElementById("log").innerText = texto;
-      if (window.AegisAndroid) {
-        window.AegisAndroid.speak(texto);
-      }
+      if (window.AegisAndroid) window.AegisAndroid.speak(texto);
     }
 
     function ouvir() {
       document.getElementById("status").innerText = "OUVINDO...";
       document.getElementById("reactor").classList.add("listening");
-      if (window.AegisAndroid) {
-        window.AegisAndroid.startListening();
-      }
+      if (window.AegisAndroid) window.AegisAndroid.startListening();
     }
 
     function onVoiceCancel() {
@@ -144,10 +81,15 @@
 
     function alternarLanterna() {
       lanternaLigada = !lanternaLigada;
-      if (window.AegisAndroid) {
-        window.AegisAndroid.setFlashlight(lanternaLigada);
-      }
+      if (window.AegisAndroid) window.AegisAndroid.setFlashlight(lanternaLigada);
       falar(lanternaLigada ? "Lanterna ligada." : "Lanterna desligada.");
+    }
+
+    function limparBusca(texto) {
+      return texto
+        .replace(/abrir|abre|entrar|entra|no|na|o|a|e|spotify|youtube|pesquisar|pesquisa|procurar|procura|tocar|toca|colocar|coloca|música|musica|vídeo|video/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
     function onVoiceResult(textoOriginal) {
@@ -155,75 +97,46 @@
       document.getElementById("status").innerText = "EXECUTANDO";
       const cmd = textoOriginal.toLowerCase();
 
-      if (cmd.includes("ligar lanterna") || cmd.includes("liga a lanterna") || cmd.includes("acender lanterna")) {
+      if (cmd.includes("primeir")) {
+        const ok = window.AegisAndroid.clickScreenIndex(0);
+        falar(ok ? "Clicando na primeira opção." : "Ative o Nova AEGIS na Acessibilidade para eu clicar na tela.");
+      } else if (cmd.includes("segund")) {
+        const ok = window.AegisAndroid.clickScreenIndex(1);
+        falar(ok ? "Clicando na segunda opção." : "Ative o Nova AEGIS na Acessibilidade.");
+      } else if (cmd.includes("terceir")) {
+        const ok = window.AegisAndroid.clickScreenIndex(2);
+        falar(ok ? "Clicando na terceira opção." : "Ative o Nova AEGIS na Acessibilidade.");
+      } else if (cmd.includes("clica em ") || cmd.includes("clicar em ")) {
+        const alvo = cmd.replace(/clica(r)? em /gi, "").trim();
+        const ok = window.AegisAndroid.clickScreenText(alvo);
+        falar(ok ? "Clicando em " + alvo : "Não encontrei " + alvo + " na tela.");
+      } else if (cmd.includes("youtube")) {
+        const busca = limparBusca(cmd);
+        window.AegisAndroid.searchYouTube(busca);
+        falar(busca ? "Pesquisando " + busca + " no YouTube." : "Abrindo YouTube.");
+      } else if (cmd.includes("spotify") || cmd.includes("tocar ") || cmd.includes("toca ")) {
+        const musica = limparBusca(cmd);
+        window.AegisAndroid.playSpotify(musica);
+        falar(musica ? "Buscando " + musica + " no Spotify." : "Abrindo Spotify.");
+      } else if (cmd.includes("pausar") || cmd.includes("pausa")) {
+        window.AegisAndroid.mediaControl("pause");
+        falar("Música pausada.");
+      } else if (cmd.includes("próxima") || cmd.includes("proxima") || cmd.includes("pular")) {
+        window.AegisAndroid.mediaControl("next");
+        falar("Próxima música.");
+      } else if (cmd.includes("whatsapp") || cmd.includes("zap")) {
+        window.AegisAndroid.openApp("com.whatsapp");
+        falar("Abrindo WhatsApp.");
+      } else if (cmd.includes("ligar lanterna") || cmd.includes("liga a lanterna")) {
         lanternaLigada = true;
         window.AegisAndroid.setFlashlight(true);
-        falar("Lanterna ligada, senhor.");
-      } else if (cmd.includes("desligar lanterna") || cmd.includes("desliga a lanterna") || cmd.includes("apagar lanterna")) {
+        falar("Lanterna ligada.");
+      } else if (cmd.includes("desligar lanterna") || cmd.includes("desliga a lanterna")) {
         lanternaLigada = false;
         window.AegisAndroid.setFlashlight(false);
         falar("Lanterna desligada.");
-      } else if (cmd.includes("volume")) {
-        const match = cmd.match(/\d+/);
-        if (match) {
-          const val = Math.min(100, Math.max(0, parseInt(match[0], 10)));
-          window.AegisAndroid.setVolume(val);
-          falar("Volume ajustado para " + val + " por cento.");
-        } else if (cmd.includes("máximo") || cmd.includes("maximo")) {
-          window.AegisAndroid.setVolume(100);
-          falar("Volume no máximo.");
-        } else if (cmd.includes("mudo") || cmd.includes("zero")) {
-          window.AegisAndroid.setVolume(0);
-          falar("Volume silenciado.");
-        } else {
-          falar("Diga um número para o volume, por exemplo: volume 70.");
-        }
-      } else if (cmd.includes("tocar ") || cmd.includes("toca ") || cmd.includes("colocar música") || cmd.includes("colocar musica") || (cmd.includes("spotify") && cmd.length > 14)) {
-        const musica = cmd
-          .replace(/abrir\s+(o\s+)?spotify/gi, "")
-          .replace(/no\s+spotify/gi, "")
-          .replace(/colocar\s+m[uú]sica/gi, "")
-          .replace(/tocar|toca/gi, "")
-          .replace(/^\s*e\s+/gi, "")
-          .trim();
-        window.AegisAndroid.playSpotify(musica);
-        falar(musica ? "Buscando " + musica + " no Spotify." : "Abrindo Spotify.");
-      } else if (cmd.includes("pausar") || cmd.includes("pausa") || cmd.includes("parar música")) {
-        window.AegisAndroid.mediaControl("pause");
-        falar("Música pausada.");
-      } else if (cmd.includes("continuar música") || cmd.includes("retomar") || cmd.includes("dar play")) {
-        window.AegisAndroid.mediaControl("play");
-        falar("Retomando música.");
-      } else if (cmd.includes("próxima") || cmd.includes("proxima") || cmd.includes("pular música")) {
-        window.AegisAndroid.mediaControl("next");
-        falar("Pulando para a próxima.");
-      } else if (cmd.includes("voltar música") || cmd.includes("música anterior")) {
-        window.AegisAndroid.mediaControl("prev");
-        falar("Voltando para a música anterior.");
-      } else if (cmd.includes("whatsapp") || cmd.includes("zap")) {
-        const ok = window.AegisAndroid.openApp("com.whatsapp");
-        falar(ok ? "Abrindo WhatsApp." : "WhatsApp não encontrado.");
-      } else if (cmd.includes("spotify")) {
-        const ok = window.AegisAndroid.openApp("com.spotify.music");
-        falar(ok ? "Abrindo Spotify." : "Spotify não encontrado.");
-      } else if (cmd.includes("youtube")) {
-        const ok = window.AegisAndroid.openApp("com.google.android.youtube");
-        falar(ok ? "Abrindo YouTube." : "YouTube não encontrado.");
-      } else if (cmd.includes("instagram")) {
-        const ok = window.AegisAndroid.openApp("com.instagram.android");
-        falar(ok ? "Abrindo Instagram." : "Instagram não encontrado.");
-      } else if (cmd.includes("que horas") || cmd.includes("horas são")) {
-        const agora = new Date();
-        const h = agora.getHours();
-        const m = agora.getMinutes().toString().padStart(2, "0");
-        falar("Agora são " + h + " horas e " + m + " minutos.");
-      } else if (cmd.includes("que dia") || cmd.includes("data")) {
-        const agora = new Date().toLocaleDateString("pt-BR");
-        falar("Hoje é " + agora + ".");
-      } else if (cmd.includes("status") || cmd.includes("olá") || cmd.includes("oi")) {
-        falar("Nova AEGIS online e operando com todos os sistemas prontos.");
       } else {
-        falar("Ouvi: " + textoOriginal + ". Esse comando ainda não está cadastrado.");
+        falar("Ouvi: " + textoOriginal);
       }
 
       setTimeout(() => {
