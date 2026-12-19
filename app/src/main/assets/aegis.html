@@ -178,16 +178,16 @@
         } else {
           falar("Diga um número para o volume, por exemplo: volume 70.");
         }
-      } else if (cmd.includes("tocar ") || cmd.includes("toca ") || cmd.includes("colocar música") || cmd.includes("colocar musica")) {
+      } else if (cmd.includes("tocar ") || cmd.includes("toca ") || cmd.includes("colocar música") || cmd.includes("colocar musica") || (cmd.includes("spotify") && cmd.length > 14)) {
         const musica = cmd
-          .replace("no spotify", "")
-          .replace("tocar ", "")
-          .replace("toca ", "")
-          .replace("colocar música ", "")
-          .replace("colocar musica ", "")
+          .replace(/abrir\s+(o\s+)?spotify/gi, "")
+          .replace(/no\s+spotify/gi, "")
+          .replace(/colocar\s+m[uú]sica/gi, "")
+          .replace(/tocar|toca/gi, "")
+          .replace(/^\s*e\s+/gi, "")
           .trim();
         window.AegisAndroid.playSpotify(musica);
-        falar(musica ? "Buscando e tocando " + musica + " no Spotify." : "Abrindo Spotify.");
+        falar(musica ? "Buscando " + musica + " no Spotify." : "Abrindo Spotify.");
       } else if (cmd.includes("pausar") || cmd.includes("pausa") || cmd.includes("parar música")) {
         window.AegisAndroid.mediaControl("pause");
         falar("Música pausada.");
