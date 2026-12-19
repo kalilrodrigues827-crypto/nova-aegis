@@ -9,9 +9,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.view.KeyEvent
@@ -59,7 +61,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             setContentView(webView)
 
             if (intent?.getBooleanExtra("auto_listen", false) == true) {
-                webView?.postDelayed({ AegisBridge(this).startListening() }, 600)
+                webView?.postDelayed({ AegisBridge(this).startListening() }, 500)
             }
         } catch (e: Exception) {
             val tv = TextView(this)
@@ -154,11 +156,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
                 val cameraId = cameraManager.cameraIdList.firstOrNull() ?: return
                 cameraManager.setTorchMode(cameraId, state)
-            } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(context, "Erro lanterna: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-            }
+            } catch (_: Exception) {}
         }
 
         @JavascriptInterface
@@ -179,9 +177,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     context.startActivity(intent)
                     true
-                } else {
-                    false
-                }
+                } else false
             } catch (_: Exception) {
                 false
             }
@@ -200,6 +196,44 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             } catch (_: Exception) {
                 openApp("com.spotify.music")
             }
+        }
+
+        @JavascriptInterface
+        fun searchYouTube(query: String): Boolean {
+            return try {
+                val intent = Intent(Intent.ACTION_SEARCH).apply {
+                    setPackage("com.google.android.youtube")
+                    putExtra("query", query)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+                true
+            } catch (_: Exception) {
+                val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(query)}"))
+                web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(web)
+                true
+            }
+        }
+
+        @JavascriptInterface
+        fun clickScreenIndex(index: Int): Boolean {
+            val svc = AegisAccessibilityService.instance ?: return false
+            return svc.clickByIndex(index)
+        }
+
+        @JavascriptInterface
+        fun clickScreenText(text: String): Boolean {
+            val svc = AegisAccessibilityService.instance ?: return false
+            return svc.clickByText(text)
+        }
+
+        @JavascriptInterface
+        fun openAccessibilitySettings() {
+            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
         }
 
         @JavascriptInterface
