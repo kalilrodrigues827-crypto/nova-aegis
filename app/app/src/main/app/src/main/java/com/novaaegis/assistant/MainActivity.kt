@@ -13,6 +13,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -21,7 +22,7 @@ import java.util.Locale
 
 class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
-    private lateinit var webView: WebView
+    private var webView: WebView? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
 
@@ -29,47 +30,63 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        requestAegisPermissions()
-        tts = TextToSpeech(this, this)
+        try {
+            try {
+                tts = TextToSpeech(this, this)
+            } catch (_: Exception) {}
 
-        webView = WebView(this)
-        val settings: WebSettings = webView.settings
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        settings.mediaPlaybackRequiresUserGesture = false
+            webView = WebView(this)
+            val settings: WebSettings = webView!!.settings
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
 
-        webView.webChromeClient = WebChromeClient()
-        webView.addJavascriptInterface(AegisBridge(this), "AegisAndroid")
-        webView.loadUrl("file:///android_asset/aegis.html")
+            webView!!.webChromeClient = WebChromeClient()
+            webView!!.addJavascriptInterface(AegisBridge(this), "AegisAndroid")
+            webView!!.loadUrl("file:///android_asset/aegis.html")
 
-        setContentView(webView)
+            setContentView(webView)
+            requestAegisPermissions()
+        } catch (e: Exception) {
+            val tv = TextView(this)
+            tv.text = "Erro ao iniciar Nova AEGIS:\n${e.message}\n\n${e.stackTraceToString()}"
+            tv.textSize = 12f
+            tv.setPadding(32, 64, 32, 32)
+            setContentView(tv)
+        }
     }
 
     private fun requestAegisPermissions() {
-        val perms = arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO
-        )
-        val missing = perms.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-        if (missing.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missing.toTypedArray(), 101)
-        }
+        try {
+            val perms = arrayOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO
+            )
+            val missing = perms.filter {
+                ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+            }
+            if (missing.isNotEmpty()) {
+                ActivityCompat.requestPermissions(this, missing.toTypedArray(), 101)
+            }
+        } catch (_: Exception) {}
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            tts?.language = Locale("pt", "BR")
-            tts?.setPitch(0.82f)
-            tts?.setSpeechRate(1.05f)
-            ttsReady = true
+            try {
+                tts?.language = Locale("pt", "BR")
+                tts?.setPitch(0.82f)
+                tts?.setSpeechRate(1.05f)
+                ttsReady = true
+            } catch (_: Exception) {}
         }
     }
 
     override fun onDestroy() {
-        tts?.stop()
-        tts?.shutdown()
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {}
         super.onDestroy()
     }
 
